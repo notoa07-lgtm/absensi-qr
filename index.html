@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Scanner QR Absensi</title>
+<title>Absensi Digital Siswa</title>
 <script src="https://unpkg.com/html5-qrcode"></script>
 <style>
 body{font-family:Arial,sans-serif;background:#f1f5f9;padding:20px;text-align:center}
@@ -23,18 +23,37 @@ button{padding:12px 20px;background:#15803d;color:white;border:0;border-radius:8
 <div id="reader"></div>
 <div id="hasil">Menunggu pemindaian...</div>
 </div>
+
 <script>
 let scanner;
+
+function hasilAbsensi(data) {
+  document.getElementById("hasil").innerText = data.message;
+}
+
 function mulaiScan(){
  if(scanner)return;
+
  scanner=new Html5Qrcode("reader");
+
  scanner.start(
   {facingMode:"environment"},
   {fps:10,qrbox:{width:250,height:250}},
   async function(teks){
-   document.getElementById("hasil").innerText="QR terbaca: "+teks;
+   document.getElementById("hasil").innerText="QR terbaca. Menyimpan absensi...";
+
    await scanner.stop();
    scanner=null;
+
+   const s=document.createElement("script");
+   s.src="https://script.google.com/macros/s/AKfycbzeiNbtBmDJvAKKadviG5eC6ToleNmJlwUZ1bAJP-RRL-6oWJZI_I3bWDbit0GmabxpjQ/exec?action=scan&code="
+     +encodeURIComponent(teks)+"&callback=hasilAbsensi";
+
+   s.onerror=function(){
+     document.getElementById("hasil").innerText="Gagal menghubungi server absensi.";
+   };
+
+   document.body.appendChild(s);
   },
   function(){}
  ).catch(function(err){
